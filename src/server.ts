@@ -1,0 +1,41 @@
+import app from "./app.js";
+import dotenv from "dotenv";
+import { prisma } from "./app/lib/prisma.js";
+import { redisClient } from "./app/lib/redis.js";
+import { transporter } from "./app/lib/nodemailer.js";
+
+dotenv.config();
+
+const PORT = process.env.PORT || 5000;
+
+const main = async () => {
+  try {
+    await prisma.$connect();
+    console.log("✅ Connected to PostgreSQL database successfully.");
+
+    try {
+      await redisClient.connect();
+      console.log("✅ Redis connected successfully.");
+    } catch (redisErr) {
+      console.warn("⚠️ Redis connection warning:", (redisErr as any)?.message || redisErr);
+    }
+
+    try {
+      await transporter.verify();
+      console.log("✅ Nodemailer email transport ready.");
+    } catch (emailErr) {
+      console.warn("⚠️ Nodemailer verification warning:", (emailErr as any)?.message || emailErr);
+    }
+
+    app.listen(PORT, () => {
+      console.log(`🚀 Nirman BSB Backend successfully started on port: ${PORT}`);
+      console.log(`🌐 Base URL: http://localhost:${PORT}`);
+      console.log(`📋 API Root: http://localhost:${PORT}/api/v1`);
+    });
+  } catch (error) {
+    console.error("❌ Failed to start server:", error);
+    process.exit(1);
+  }
+};
+
+main();

@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -------------------------------------------------------------
+// ENUMS
+// -------------------------------------------------------------
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  STAFF
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum ServiceCategory {
+  DUPLEX
+  ROOFTOP
+  PEB
+}
+
+enum LeadStatus {
+  NEW
+  IN_DISCUSSION
+  QUOTATION_SENT
+  WON
+  ARCHIVED
+}
+
+// -------------------------------------------------------------
+// MODELS
+// -------------------------------------------------------------
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  phone        String?
+  role         Role       @default(ADMIN)
+  avatar       String?
+  status       UserStatus @default(ACTIVE)
+  isVerified   Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@map("users")
+}
+
+model Service {
+  id             String          @id @default(uuid())
+  slug           String          @unique
+  title          String
+  tagline        String
+  category       ServiceCategory @default(DUPLEX)
+  customCategory String?
+  shortDesc      String          @db.Text
+  mainHeadline   String?
+  introParagraph String?         @db.Text
+  subHeadline    String?
+  subParagraph1  String?         @db.Text
+  subParagraph2  String?         @db.Text
+  image          String
+  features       Json            // Array of capability strings
+  projectIds     Json?           // Array of related project slugs or IDs
+  isPublished    Boolean         @default(true)
+  order          Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@map("services")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  slug        String?  @unique
+  title       String
+  category    String   // e.g. "Duplex Villa", "Rooftop Structure", "Industrial PEB", "Convention Hall"
+  location    String
+  image       String
+  gallery     Json?    // Optional array of additional image URLs
+  year        String?  // e.g. "2024-2025"
+  client      String?
+  area        String?  // e.g. "4,200 sq.ft"
+  isFeatured  Boolean  @default(false)
+  isPublished Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("projects")
+}
+
+model Lead {
+  id            String     @id @default(uuid())
+  leadNumber    String?    @unique // e.g. "LEAD-1042"
+  name          String
+  phone         String
+  email         String?
+  projectType   String
+  location      String
+  budget        String?
+  message       String     @db.Text
+  status        LeadStatus @default(NEW)
+  internalNotes String?    @db.Text
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@map("leads")
+}
+
+model SiteContent {
+  id        String   @id @default(uuid())
+  section   String   @unique // "hero", "about", "process", "banner", "footer"
+  data      Json     // Structure containing headlines, stats, images, etc.
+  updatedAt DateTime @updatedAt
+
+  @@map("site_contents")
+}
+
+model CompanySettings {
+  id              String   @id @default("default")
+  companyName     String   @default("Bangladesh Steel Builders Ltd. (BSB) / Nirman BSB")
+  registrationNo  String?  @default("C-109283/2009")
+  tagline         String?  @default("Engineering Excellence in Structural Steel, PEB & Rooftop Architecture")
+  companyLogo     String?  @default("/logo.png")
+  hotline         String   @default("+880 1711-234567")
+  whatsapp        String   @default("+880 1711-234567")
+  supportPhone    String?  @default("+880 1819-987654")
+  email           String   @default("info@bangladeshsteelbuilders.com")
+  dhakaOffice     String   @default("House #12, Road #04, Sector #03, Uttara, Dhaka-1230, Bangladesh.")
+  factoryLocation String   @default("BSB Steel Fabrication Yard, Savar Industrial Area, Dhaka.")
+  founderName     String   @default("S.M. Anayet Hossain")
+  founderTitle    String   @default("Founder & Managing Director")
+  founderPhoto    String   @default("/sm-anayet-office.jpg")
+  founderBio      String   @db.Text
+  facebookUrl     String?  @default("https://facebook.com")
+  youtubeUrl      String?  @default("https://youtube.com")
+  linkedinUrl     String?  @default("https://linkedin.com")
+  updatedAt       DateTime @updatedAt
+
+  @@map("company_settings")
+}
